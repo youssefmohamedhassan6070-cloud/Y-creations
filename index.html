@@ -127,6 +127,66 @@
     </style>
 </head>
 <body>
+    <!-- Y Creations Live Remote Control (Y Creation page) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const app = initializeApp({
+  "apiKey": "AIzaSyCq_AwUTfEKsrxutav71Cs99xuakdO721U",
+  "authDomain": "y-creation-dashboard.firebaseapp.com",
+  "projectId": "y-creation-dashboard",
+  "storageBucket": "y-creation-dashboard.firebasestorage.app",
+  "messagingSenderId": "770282136693",
+  "appId": "1:770282136693:web:bfe568d7ec49cb9c95043c"
+});
+  const db = getFirestore(app);
+
+  onSnapshot(doc(db, "managed_projects", "y-creation-page"), (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+
+    // 1. Top Notice Bar
+    let bar = document.getElementById("yc-live-banner");
+    if (data.bannerEnabled && data.bannerText) {
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "yc-live-banner";
+        bar.style.cssText = "position:sticky;top:0;z-index:99998;padding:10px 16px;text-align:center;font-family:sans-serif;font-size:13px;font-weight:700;color:#fff;";
+        document.body.prepend(bar);
+      }
+      const colors = { info: "#4f46e5", warning: "#d97706", urgent: "#e11d48" };
+      bar.style.background = colors[data.bannerStyle] || colors.info;
+      bar.textContent = data.bannerText;
+    } else if (bar) {
+      bar.remove();
+    }
+
+    // 2. Kill-Switch Pause Overlay
+    let overlay = document.getElementById("yc-pause-overlay");
+    if (data.active === false) {
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "yc-pause-overlay";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#070a12;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:sans-serif;";
+        document.body.appendChild(overlay);
+      }
+      const waBtn = data.whatsapp
+        ? `<a href="https://wa.me/${data.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" style="display:inline-block;margin-top:20px;padding:12px 24px;border-radius:12px;background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Contact Support on WhatsApp</a>`
+        : "";
+      overlay.innerHTML = `<div style="max-width:440px;background:#0d121f;border:1px solid rgba(244,63,94,0.35);border-radius:24px;padding:32px;">
+        <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(244,63,94,0.15);color:#fda4af;font-size:12px;font-weight:700;margin-bottom:14px;">${data.reason || "Temporarily Paused"}</span>
+        <h2 style="margin:0 0 10px;font-size:22px;font-weight:800;">${data.name || "Y Creation page"}</h2>
+        <p style="margin:0;color:#94a3b8;font-size:14px;line-height:1.6;">${data.message || "This website is temporarily unavailable."}</p>
+        ${waBtn}
+      </div>`;
+      document.body.style.overflow = "hidden";
+    } else if (overlay) {
+      overlay.remove();
+      document.body.style.overflow = "";
+    }
+  });
+</script>
     <!-- Entrance Overlay -->
     <div id="introOverlay">
         <div class="w-24 h-24 rounded-2xl border border-lime/40 bg-zinc-950 flex items-center justify-center overflow-hidden shadow-2xl">
